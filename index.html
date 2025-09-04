@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIM Database Lookup</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #006400;
+    }
+    .form-container {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    input {
+      padding: 10px;
+      width: 250px;
+      margin-right: 10px;
+    }
+    button {
+      padding: 10px 20px;
+      background: #006400;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    button:hover {
+      background: #228B22;
+    }
+    .result {
+      margin-top: 20px;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 5px gray;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🇵🇰 SIM Database Lookup</h1>
+
+  <div class="form-container">
+    <input type="text" id="phone" placeholder="Phone Number (03xxxxxxxxx)">
+    <button onclick="searchSIM()">Search</button>
+  </div>
+
+  <div class="result" id="result">
+    📌 Enter a phone number and press Search.
+  </div>
+
+  <script>
+    async function searchSIM() {
+      const phone = document.getElementById("phone").value.trim();
+      const resultBox = document.getElementById("result");
+
+      if (!phone) {
+        resultBox.innerHTML = "❌ Please provide a phone number!";
+        return;
+      }
+
+      // ✅ Clean number: only digits and + sign
+      const cleanedNumber = phone.replace(/[^\d+]/g, '').replace(/^\+?(\d+)$/, '$1');
+
+      // ✅ Validate (10-13 digits)
+      if (!/^\+?\d{10,13}$/.test(cleanedNumber)) {
+        resultBox.innerHTML = "❌ Invalid phone number! Example: 03325809154 or +923325809154";
+        return;
+      }
+
+      resultBox.innerHTML = "⏳ Fetching data...";
+
+      try {
+        const response = await fetch(`https://famofcfallxd.serv00.net/apis/famdata.php?num=${encodeURIComponent(cleanedNumber)}`);
+        const data = await response.json();
+
+        if (data.status !== 'success' || !Array.isArray(data.data) || data.data.length === 0) {
+          resultBox.innerHTML = `❌ No data found for number ${phone}`;
+          return;
+        }
+
+        let formatted = `✅ SIM Database Results\n📞 Queried Number: ${cleanedNumber}\n📊 Total Records: ${data.data.length}\n\n`;
+
+        data.data.forEach((userData, index) => {
+          formatted += `📌 Record ${index + 1}:\n`;
+          formatted += `🔹 Name: ${userData.Name || 'Unknown'}\n`;
+          formatted += `🔹 Number: ${userData.Mobile || 'Unknown'}\n`;
+          formatted += `🔹 CNIC: ${userData.CNIC || 'Unknown'}\n`;
+          formatted += `🔹 Address: ${userData.Address?.trim() || 'Unknown'}\n`;
+          formatted += `🔹 Country: ${userData.Country || 'Unknown'}\n`;
+          formatted += `━━━━━━━━━━━━━━\n`;
+        });
+
+        formatted += `🔍 Powered by FAM OFC`;
+
+        resultBox.innerText = formatted;
+      } catch (error) {
+        console.error("SIM Data Error:", error);
+        resultBox.innerHTML = "❌ Failed to retrieve SIM data. Please try again later.";
+      }
+    }
+  </script>
+
+</body>
+</html>
